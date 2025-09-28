@@ -10,6 +10,7 @@ Description-Content-Type: text/markdown
 Requires-Dist: langchain==0.3.27
 Requires-Dist: langchain-community==0.3.27
 Requires-Dist: langchain-core==0.3.72
+Requires-Dist: langchain
 Requires-Dist: langchain-groq==0.3.6
 Requires-Dist: langchain-google-genai==2.1.8
 Requires-Dist: faiss-cpu==1.11.0.post1

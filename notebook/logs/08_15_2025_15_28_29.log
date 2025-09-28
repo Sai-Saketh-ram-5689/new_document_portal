@@ -1,1 +1,0 @@
-{"timestamp": "2025-08-15T09:58:39.246060Z", "level": "error", "event": "DocumentPortalException(ZeroDivisionError('division by zero'), <module 'sys' (built-in)>)"}
