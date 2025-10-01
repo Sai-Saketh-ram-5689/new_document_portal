@@ -22,6 +22,8 @@ src/document_compare/__init__.py
 src/document_compare/document_comparator.py
 src/document_ingestion/__init__.py
 src/document_ingestion/data_ingestion.py
+tests/test_routes.py
+tests/test_unit_cases.py
 utils/__init__.py
 utils/config_loader.py
 utils/document_ops.py
