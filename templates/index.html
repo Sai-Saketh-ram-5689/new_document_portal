@@ -4,10 +4,6 @@
   <meta charset="utf-8" />
   <title>Document Portal</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Google Fonts for classy look -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="/static/style.css" rel="stylesheet" />
 </head>
 <body>
@@ -21,19 +17,42 @@
       <button class="tab-btn" data-tab="compare">Document Compare</button>
       <button class="tab-btn" data-tab="chat">Doc Chat</button>
     </nav>
+    <div id="logout-box" style="display:none;">
+      <span id="user-label"></span>
+      <button id="btn-logout" class="btn small">Logout</button>
+    </div>
   </header>
 
-  <main class="container">
+  <!-- AUTH SECTION -->
+  <section id="auth-section" class="auth-block">
+    <h2>🔑 Login</h2>
+    <form id="form-login" onsubmit="return false;">
+      <input type="text" id="login-username" placeholder="Username" required />
+      <input type="password" id="login-password" placeholder="Password" required />
+      <button id="btn-login" class="btn">Login</button>
+    </form>
+
+    <h3>Or Signup</h3>
+    <form id="form-signup" onsubmit="return false;">
+      <input type="text" id="signup-username" placeholder="Username" required />
+      <input type="email" id="signup-email" placeholder="Email" required />
+      <input type="password" id="signup-password" placeholder="Password" required />
+      <button id="btn-signup" class="btn">Signup</button>
+    </form>
+
+    <div id="auth-status" class="muted small">Not logged in</div>
+  </section>
+
+  <!-- MAIN PORTAL (hidden until login) -->
+  <main id="portal-section" class="container" style="display:none;">
     <!-- ============== ANALYSIS ============== -->
     <section id="tab-analysis" class="tab-panel active">
       <div class="card">
         <h2>🔎 Analyze a Document</h2>
-        <p class="muted">Upload a PDF and get structured analysis.</p>
         <form id="form-analyze" class="form-grid" onsubmit="return false;">
           <div class="field">
             <label for="an-file">Upload PDF</label>
             <input id="an-file" type="file" accept=".pdf" required />
-            <small class="help">Only .pdf files</small>
           </div>
           <div class="actions">
             <button id="btn-analyze" class="btn primary">Run Analysis</button>
@@ -50,7 +69,6 @@
     <section id="tab-compare" class="tab-panel">
       <div class="card">
         <h2>🆚 Compare Two Documents</h2>
-        <p class="muted">Upload a reference PDF and an actual PDF to see page-wise differences.</p>
         <form id="form-compare" class="form-grid-2" onsubmit="return false;">
           <div class="field">
             <label for="cmp-ref">Reference PDF</label>
@@ -64,17 +82,12 @@
             <button id="btn-compare" class="btn primary">Compare</button>
           </div>
         </form>
-
         <div id="cmp-result" class="result-block">
           <h3>Comparison Result</h3>
           <div class="table-wrap">
             <table id="cmp-table">
-              <thead>
-                <tr><th>Page</th><th>Changes</th></tr>
-              </thead>
-              <tbody>
-                <tr><td colspan="2" class="muted center">No data yet.</td></tr>
-              </tbody>
+              <thead><tr><th>Page</th><th>Changes</th></tr></thead>
+              <tbody><tr><td colspan="2" class="muted center">No data yet.</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -85,66 +98,19 @@
     <section id="tab-chat" class="tab-panel">
       <div class="card">
         <h2>💬 Chat with your Documents</h2>
-        <p class="muted">Upload PDF/DOCX/TXT; we’ll index to FAISS and enable RAG chat.</p>
-
         <form id="form-chat-index" class="form-grid" onsubmit="return false;">
-          <div class="field">
-            <label for="chat-files">Upload files</label>
-            <input id="chat-files" type="file" multiple accept=".pdf,.docx,.txt" />
-            <small class="help">You can select multiple files.</small>
-          </div>
-
-          <div class="grid-3">
-            <div class="field">
-              <label for="chat-session">Session ID (optional)</label>
-              <input id="chat-session" type="text" placeholder="Leave blank for auto session" />
-            </div>
-            <div class="field">
-              <label for="chat-chunk">Chunk size</label>
-              <input id="chat-chunk" type="number" value="1000" min="200" step="100" />
-            </div>
-            <div class="field">
-              <label for="chat-overlap">Chunk overlap</label>
-              <input id="chat-overlap" type="number" value="200" min="0" step="50" />
-            </div>
-          </div>
-
-          <div class="grid-3">
-            <div class="field">
-              <label for="chat-k">Top-K</label>
-              <input id="chat-k" type="number" value="5" min="1" max="20" />
-            </div>
-            <div class="field toggle-row">
-              <label>Use session-based FAISS</label>
-              <label class="switch">
-                <input id="chat-sessionized" type="checkbox" checked />
-                <span class="slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button id="btn-build" class="btn primary">Build / Update Index</button>
-          </div>
+          <input id="chat-files" type="file" multiple accept=".pdf,.docx,.txt" />
+          <input id="chat-session" type="text" placeholder="Session ID (optional)" />
+          <button id="btn-build" class="btn primary">Build Index</button>
         </form>
-
-        <div class="divider"></div>
-
         <form id="form-chat-ask" class="form-grid" onsubmit="return false;">
-          <div class="field">
-            <label for="chat-q">Your Question</label>
-            <input id="chat-q" type="text" placeholder="Ask a question about your documents…" />
-          </div>
-          <div class="actions">
-            <button id="btn-ask" class="btn">Send</button>
-          </div>
+          <input id="chat-q" type="text" placeholder="Ask your question…" />
+          <button id="btn-ask" class="btn">Send</button>
         </form>
-
         <div id="chat-meta" class="muted small"></div>
-
         <div id="chat-ans" class="result-block">
           <h3>Answer</h3>
-          <div class="answer" id="chat-answer">No answer yet.</div>
+          <div id="chat-answer" class="answer">No answer yet.</div>
         </div>
       </div>
     </section>
@@ -152,158 +118,194 @@
 
   <footer class="app-footer">
     <div>© Document Portal • Demo UI</div>
-    <div class="tiny">Frontend only – hook to your FastAPI later.</div>
   </footer>
 
   <script>
-  // Base URL for API (same origin when opened via FastAPI)
-  const API_BASE = "";
+    const API_BASE = "";
+    let token = localStorage.getItem("jwt") || null;
 
-  // Tab switching (unchanged)
+    function authHeaders() {
+      return token ? { "Authorization": "Bearer " + token } : {};
+    }
+
+    function showPortal(username) {
+      document.getElementById("auth-section").style.display = "none";
+      document.getElementById("portal-section").style.display = "block";
+      document.getElementById("logout-box").style.display = "block";
+      document.getElementById("user-label").innerText = "Logged in as " + username;
+    }
+
+    function showAuth() {
+      document.getElementById("auth-section").style.display = "block";
+      document.getElementById("portal-section").style.display = "none";
+      document.getElementById("logout-box").style.display = "none";
+      localStorage.removeItem("jwt");
+      token = null;
+    }
+
+    // LOGIN
+    document.getElementById("btn-login").addEventListener("click", async () => {
+      const fd = new FormData();
+      fd.append("username", document.getElementById("login-username").value);
+      fd.append("password", document.getElementById("login-password").value);
+
+      const res = await fetch(`${API_BASE}/auth/login`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        token = data.access_token;
+        localStorage.setItem("jwt", token);
+        showPortal(document.getElementById("login-username").value);
+      } else {
+        document.getElementById("auth-status").innerText = "❌ " + (data.detail || "Login failed");
+      }
+    });
+
+    // SIGNUP
+    document.getElementById("btn-signup").addEventListener("click", async () => {
+      const fd = new FormData();
+      fd.append("username", document.getElementById("signup-username").value);
+      fd.append("email", document.getElementById("signup-email").value);
+      fd.append("password", document.getElementById("signup-password").value);
+
+      const res = await fetch(`${API_BASE}/auth/signup`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("auth-status").innerText = "✅ Signup success! Please login.";
+      } else {
+        document.getElementById("auth-status").innerText = "❌ " + (data.detail || "Signup failed");
+      }
+    });
+
+    // LOGOUT
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      showAuth();
+    });
+
+    // AUTO LOGIN CHECK
+    if (token) {
+      showPortal("Existing user");
+    } else {
+      showAuth();
+    }
+
+    // ===== ANALYZE =====
+    document.getElementById("btn-analyze").addEventListener("click", async () => {
+      const file = document.getElementById("an-file").files[0];
+      const out = document.getElementById("an-json");
+      if (!file) { out.textContent = "Please upload a PDF."; return; }
+      const fd = new FormData(); fd.append("file", file);
+      const res = await fetch(`${API_BASE}/analyze`, { method: "POST", headers: authHeaders(), body: fd });
+      const data = await res.json();
+      out.textContent = JSON.stringify(data, null, 2);
+    });
+
+    // ===== COMPARE =====
+   // ===== COMPARE (robust renderer + debug) =====
+document.getElementById("btn-compare").addEventListener("click", async () => {
+  const ref = document.getElementById("cmp-ref").files[0];
+  const act = document.getElementById("cmp-act").files[0];
+  const tbody = document.querySelector("#cmp-table tbody");
+
+  if (!ref || !act) {
+    tbody.innerHTML = `<tr><td colspan="2" class="muted center">Upload both PDFs.</td></tr>`;
+    return;
+  }
+
+  try {
+    tbody.innerHTML = `<tr><td colspan="2" class="center">Comparing…</td></tr>`;
+
+    const fd = new FormData();
+    fd.append("reference", ref);
+    fd.append("actual", act);
+
+    // IMPORTANT: only set Authorization header; do not set Content-Type manually for FormData
+    const headers = authHeaders(); // returns { Authorization: "Bearer xxx" } or {}
+    const res = await fetch(`${API_BASE}/compare`, { method: "POST", headers: headers, body: fd });
+
+    // log raw status + response text if non-json
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (err) {
+      console.error("Non-JSON response from /compare:", text);
+      tbody.innerHTML = `<tr><td colspan="2" class="muted center">Server returned non-JSON response. See console.</td></tr>`;
+      return;
+    }
+
+    console.log("Compare API response:", data);
+
+    // robust mapping: prefer common keys, show sample if unknown structure
+    const rows = data.rows || [];
+    if (!rows.length) {
+      // show debug info if available
+      const debugMsg = data.debug ? ` (${data.debug})` : "";
+      tbody.innerHTML = `<tr><td colspan="2" class="muted center">No differences${debugMsg}</td></tr>`;
+      if (data.sample_row) console.log("Sample row:", data.sample_row, "Columns:", data.columns);
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      // try multiple common key names
+      const page = r.Page ?? r.page ?? r.page_no ?? r.PageNo ?? r.page_no ?? r["Page #"] ?? "N/A";
+      const changes = r.Changes ?? r.changes ?? r.Diff ?? r.difference ?? r.Differences ?? r.summary ?? JSON.stringify(r);
+      return `<tr><td>${page}</td><td>${changes}</td></tr>`;
+    }).join("");
+  } catch (e) {
+    console.error("Compare error:", e);
+    tbody.innerHTML = `<tr><td colspan="2" class="muted center">Error: ${e.message || e}</td></tr>`;
+  }
+});
+
+
+    
+
+    // ===== CHAT =====
+    let currentSession = null;
+    document.getElementById("btn-build").addEventListener("click", async () => {
+      const files = document.getElementById("chat-files").files;
+      const fd = new FormData();
+      [...files].forEach(f => fd.append("files", f));
+      const res = await fetch(`${API_BASE}/chat/index`, { method: "POST", headers: authHeaders(), body: fd });
+      const data = await res.json();
+      currentSession = data.session_id;
+      document.getElementById("chat-meta").innerText = "Session: " + currentSession;
+    });
+
+    document.getElementById("btn-ask").addEventListener("click", async () => {
+      const fd = new FormData();
+      fd.append("question", document.getElementById("chat-q").value);
+      if (currentSession) fd.append("session_id", currentSession);
+      const res = await fetch(`${API_BASE}/chat/query`, { method: "POST", headers: authHeaders(), body: fd });
+      const data = await res.json();
+      document.getElementById("chat-answer").innerText = data.answer || "No answer.";
+    });
+
+
+    // ===== TAB SWITCHING =====
+function initTabs() {
   const tabs = document.querySelectorAll(".tab-btn");
   const panels = document.querySelectorAll(".tab-panel");
-  tabs.forEach(btn => {
+
+  tabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      tabs.forEach(b => b.classList.remove("active"));
-      panels.forEach(p => p.classList.remove("active"));
+      tabs.forEach((b) => b.classList.remove("active"));
+      panels.forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
     });
   });
+}
 
-  // ===== ANALYZE =====
-  document.getElementById("btn-analyze").addEventListener("click", async () => {
-    const file = document.getElementById("an-file").files[0];
-    const out  = document.getElementById("an-json");
-    if (!file) { out.textContent = "Please upload a PDF."; return; }
+// Call this once portal is shown
+function showPortal(username) {
+  document.getElementById("auth-section").style.display = "none";
+  document.getElementById("portal-section").style.display = "block";
+  document.getElementById("logout-box").style.display = "block";
+  document.getElementById("user-label").innerText = "Logged in as " + username;
+  initTabs(); // <-- important
+}
 
-    try {
-      out.textContent = "Running analysis…";
-      const fd = new FormData();
-      fd.append("file", file); // <-- must be 'file' to match FastAPI
-
-      const res = await fetch(`${API_BASE}/analyze`, { method: "POST", body: fd });
-      if (!res.ok) {
-        const err = await res.json().catch(()=>({detail:res.statusText}));
-        throw new Error(err.detail || `HTTP ${res.status}`);
-      }
-      const json = await res.json();
-      out.textContent = JSON.stringify(json, null, 2);
-    } catch (e) {
-      out.textContent = "Error: " + (e.message || e);
-    }
-  });
-
-  // ===== COMPARE =====
-  document.getElementById("btn-compare").addEventListener("click", async () => {
-    const ref   = document.getElementById("cmp-ref").files[0];
-    const act   = document.getElementById("cmp-act").files[0];
-    const tbody = document.querySelector("#cmp-table tbody");
-
-    if (!ref || !act) {
-      tbody.innerHTML = `<tr><td colspan="2" class="muted center">Upload both PDFs.</td></tr>`;
-      return;
-    }
-
-    try {
-      tbody.innerHTML = `<tr><td colspan="2" class="center">Comparing…</td></tr>`;
-
-      const fd = new FormData();
-      fd.append("reference", ref); // <-- must be 'reference'
-      fd.append("actual", act);    // <-- must be 'actual'
-
-      const res = await fetch(`${API_BASE}/compare`, { method: "POST", body: fd });
-      if (!res.ok) {
-        const err = await res.json().catch(()=>({detail:res.statusText}));
-        throw new Error(err.detail || `HTTP ${res.status}`);
-      }
-      const json = await res.json(); // { rows: [...] }
-      const rows = json.rows || [];
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="2" class="muted center">No differences found.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.map(r => {
-        const page = r.Page ?? r.page ?? "";
-        const chg  = r.Changes ?? r.changes ?? "";
-        return `<tr><td>${page}</td><td>${chg}</td></tr>`;
-      }).join("");
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="2" class="muted center">Error: ${e.message || e}</td></tr>`;
-    }
-  });
-
-  // ===== CHAT (index + ask) =====
-  let currentSession = null;
-
-  document.getElementById("btn-build").addEventListener("click", async () => {
-    const files     = document.getElementById("chat-files").files;
-    const sessionId = document.getElementById("chat-session").value.trim();
-    const useSess   = document.getElementById("chat-sessionized").checked;
-    const k         = +document.getElementById("chat-k").value || 5;
-    const chunk     = +document.getElementById("chat-chunk").value || 1000;
-    const overlap   = +document.getElementById("chat-overlap").value || 200;
-    const meta      = document.getElementById("chat-meta");
-
-    if (!files.length) { meta.textContent = "Please upload at least one file."; return; }
-
-    try {
-      meta.textContent = "Building index…";
-
-      const fd = new FormData();
-      [...files].forEach(f => fd.append("files", f)); // <-- must be 'files'
-      if (sessionId) fd.append("session_id", sessionId);
-      fd.append("use_session_dirs", useSess ? "true" : "false");
-      fd.append("chunk_size", String(chunk));
-      fd.append("chunk_overlap", String(overlap));
-      fd.append("k", String(k));
-
-      const res = await fetch(`${API_BASE}/chat/index`, { method: "POST", body: fd });
-      if (!res.ok) {
-        const err = await res.json().catch(()=>({detail:res.statusText}));
-        throw new Error(err.detail || `HTTP ${res.status}`);
-      }
-      const json = await res.json(); // { session_id, k, use_session_dirs }
-      currentSession = json.session_id || sessionId || null;
-      meta.textContent = `Indexed. session=${currentSession || "(none)"}, k=${json.k}`;
-    } catch (e) {
-      meta.textContent = "Indexing failed: " + (e.message || e);
-    }
-  });
-
-  document.getElementById("btn-ask").addEventListener("click", async () => {
-    const q        = document.getElementById("chat-q").value.trim();
-    const ans      = document.getElementById("chat-answer");
-    const useSess  = document.getElementById("chat-sessionized").checked;
-    const k        = +document.getElementById("chat-k").value || 5;
-
-    if (!q) { ans.textContent = "Please enter a question."; return; }
-    if (useSess && !currentSession) {
-      ans.textContent = "Build the index first (session-based mode is ON).";
-      return;
-    }
-
-    try {
-      ans.textContent = "Thinking…";
-
-      const fd = new FormData();
-      fd.append("question", q);
-      fd.append("use_session_dirs", useSess ? "true" : "false");
-      fd.append("k", String(k));
-      if (useSess && currentSession) fd.append("session_id", currentSession);
-
-      const res = await fetch(`${API_BASE}/chat/query`, { method: "POST", body: fd });
-      if (!res.ok) {
-        const err = await res.json().catch(()=>({detail:res.statusText}));
-        throw new Error(err.detail || `HTTP ${res.status}`);
-      }
-      const json = await res.json(); // { answer, ... }
-      ans.textContent = json.answer || "No answer.";
-    } catch (e) {
-      ans.textContent = "Query failed: " + (e.message || e);
-    }
-  });
-</script>
-
+  </script>
 </body>
 </html>
