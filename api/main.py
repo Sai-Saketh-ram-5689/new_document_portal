@@ -368,24 +368,53 @@ async def analyze_document(file: UploadFile = File(...), current_user: User = De
         raise HTTPException(status_code=500, detail=f"Analysis failed: {e}")
 
 # ---------- COMPARE ----------
+# ---------- COMPARE (improved debug + robust output) ----------
 @app.post("/compare")
-async def compare_documents(reference: UploadFile = File(...), actual: UploadFile = File(...), current_user: User = Depends(get_current_user)) -> Any:
+async def compare_documents(
+    reference: UploadFile = File(...),
+    actual: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+) -> Any:
     try:
         log.info(f"Comparing files by {current_user.username}: {reference.filename} vs {actual.filename}")
+
+        # Log incoming file metadata (helps verify they arrived)
+        log.info(f"Reference content-type: {reference.content_type}, filename: {reference.filename}")
+        log.info(f"Actual content-type: {actual.content_type}, filename: {actual.filename}")
+
         dc = DocumentComparator()
         ref_path, act_path = dc.save_uploaded_files(
             FastAPIFileAdapter(reference), FastAPIFileAdapter(actual)
         )
+
+        # Confirm files saved
+        log.info(f"Saved reference to: {ref_path}, actual to: {act_path}")
+
         combined_text = dc.combine_documents()
         comp = DocumentComparatorLLM()
         df = comp.compare_documents(combined_text)
-        log.info("Document comparison completed.")
-        return {"rows": df.to_dict(orient="records"), "session_id": dc.session_id}
+
+        # If df is None or empty, return helpful debug info
+        if df is None:
+            log.warning("compare_documents returned None (df is None)")
+            return {"rows": [], "session_id": dc.session_id, "debug": "compare_documents returned None"}
+
+        rows = df.to_dict(orient="records")
+        log.info(f"Compare produced {len(rows)} row(s)")
+
+        # Return rows plus a small sample and column names to help frontend mapping
+        return {
+            "rows": rows,
+            "session_id": dc.session_id,
+            "columns": list(df.columns),
+            "sample_row": rows[0] if rows else None,
+        }
     except HTTPException:
         raise
     except Exception as e:
         log.exception("Comparison failed")
         raise HTTPException(status_code=500, detail=f"Comparison failed: {e}")
+
 
 # ---------- CHAT: INDEX ----------
 @app.post("/chat/index")
