@@ -2,7 +2,9 @@
   "family": "documentportaltd",
   "networkMode": "awsvpc",
   "executionRoleArn": "arn:aws:iam::047258339625:role/ecsTaskExecutionRole",
-  "requiresCompatibilities": ["FARGATE"],
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
   "cpu": "1024",
   "memory": "8192",
   "containerDefinitions": [
@@ -30,8 +32,11 @@
         {
           "name": "API_KEYS",
           "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:459497895986:secret:api_keys-nZTtj8"
+        },
+        {
+          "name": "JWT_SECRET_KEY",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:459497895986:secret:api_keys-nZTtj8:JWT_SECRET_KEY::"
         }
-        
       ],
       "logConfiguration": {
         "logDriver": "awslogs",

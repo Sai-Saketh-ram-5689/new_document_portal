@@ -163,6 +163,8 @@ Resources:
           Environment:
             - Name: LANGCHAIN_PROJECT
               Value: DOCUMENT PORTAL
+            - Name: ENV
+              Value: production
           Secrets:
             - Name: GROQ_API_KEY
               ValueFrom: arn:aws:secretsmanager:us-east-1:685057748560:secret:GROQ_API_KEY
@@ -170,6 +172,8 @@ Resources:
               ValueFrom: arn:aws:secretsmanager:us-east-1:685057748560:secret:HF_TOKEN
             - Name: GOOGLE_API_KEY
               ValueFrom: arn:aws:secretsmanager:us-east-1:685057748560:secret:GOOGLE_API_KEY
+            - Name: JWT_SECRET_KEY
+              ValueFrom: arn:aws:secretsmanager:us-east-1:685057748560:secret:JWT_SECRET_KEY
             - Name: LANGCHAIN_API_KEY
               ValueFrom: arn:aws:secretsmanager:us-east-1:685057748560:secret:LANGCHAIN_API_KEY
           LogConfiguration:

@@ -26,6 +26,10 @@ archive/
 main_archive/
 *.pdf
 
+# Local databases (created at runtime)
+*.db
+instance/
+
 # Secrets & configs
 .env
 .env.*
