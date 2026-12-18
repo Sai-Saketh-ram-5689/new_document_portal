@@ -1,4 +1,8 @@
 import os
+import secrets
+from dotenv import load_dotenv
+
+load_dotenv()  # read JWT_SECRET_KEY and API keys from a local .env, if present
 from typing import List, Optional, Any, Dict
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request, Depends, Security, status
 from fastapi.responses import JSONResponse, HTMLResponse
@@ -70,7 +74,7 @@ def get_db():
         db.close()
 
 # ---------------- Auth Utils ----------------
-SECRET_KEY = "SUPER_SECRET_KEY"  # Change in production
+SECRET_KEY = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(32)  # set JWT_SECRET_KEY in production  # Change in production
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
@@ -184,6 +188,7 @@ async def analyze_document(file: UploadFile = File(...), current_user: User = De
 
 # ---------- COMPARE ----------
 import os
+import secrets
 from typing import List, Optional, Any, Dict
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request, Depends, Security, status
 from fastapi.responses import JSONResponse, HTMLResponse
@@ -255,7 +260,7 @@ def get_db():
         db.close()
 
 # ---------------- Auth Utils ----------------
-SECRET_KEY = "SUPER_SECRET_KEY"  # Change in production
+SECRET_KEY = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(32)  # set JWT_SECRET_KEY in production  # Change in production
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 

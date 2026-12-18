@@ -19,4 +19,11 @@ streamlit==1.47.1
 pytest==8.4.1
 pypdf==5.8.0
 cfn-lint
+python-jose
+passlib
+argon2-cffi
+SQLAlchemy
+pandas
+PyYAML
+requests
 -e .

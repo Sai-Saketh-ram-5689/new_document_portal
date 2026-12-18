@@ -29,6 +29,7 @@ main_archive/
 # Secrets & configs
 .env
 .env.*
+!.env.example
 
 # Logs
 logs/

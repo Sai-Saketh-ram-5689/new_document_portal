@@ -26,8 +26,10 @@ pip install -e .
 uvicorn api.main:app --port 8080
 ```
 
-Set the API keys for your provider (`API_KEYS` holds them as JSON; see `utils/`) and, optionally,
-`DATA_STORAGE_PATH`, `UPLOAD_BASE`, `FAISS_BASE` and `FAISS_INDEX_NAME`.
+Copy `.env.example` to `.env` and fill it in. It lists every setting the app reads:
+`JWT_SECRET_KEY` (required in production), the Groq and Google API keys (individually or as the
+`API_KEYS` JSON object), `LLM_PROVIDER`, and the optional storage paths. If `JWT_SECRET_KEY` is not
+set, the server generates a random key at startup, so login tokens stop working after a restart.
 
 Docker and AWS:
 
@@ -45,6 +47,5 @@ pytest tests/
 ## Limitations
 
 - `api/main.py` contains two copies of the application, one after the other. The second copy is the one that runs.
-- The JWT signing key is written in the source code. Move it to an environment variable before any deployment.
 - The repository includes generated and local files: a full Python environment (`env/`), `__pycache__` folders,
   `.egg-info`, a FAISS index and an empty local user database.
