@@ -1,69 +1,50 @@
-# Project Setup Guide
+# Document Portal
 
-## Create Project Folder and Environment Setup
+A document intelligence web app built while following a course. It is based on
+[sunnysavita10/document_portal](https://github.com/sunnysavita10/document_portal). You upload PDFs to analyse a
+document, compare two versions, or chat with a set of documents through retrieval-augmented generation.
+
+**Status: course project, work in progress.** See [Limitations](#limitations).
+
+## Features
+
+| Feature | Endpoint | Code |
+| --- | --- | --- |
+| Document analysis: structured summary and metadata from a PDF | `POST /analyze` | `src/document_analyzer/` |
+| Document comparison: page-by-page changes between two PDFs | `POST /compare` | `src/document_compare/` |
+| Document chat: build a FAISS index, then ask questions with conversation history | `POST /chat/index`, chat routes | `src/document_chat/`, `src/document_ingestion/` |
+| Sign-up and login with hashed passwords and JWT tokens | `POST /auth/signup`, `POST /auth/login`, `GET /auth/me` | `api/main.py` |
+| Web UI | `GET /` | `api/templates/`, `api/static/` |
+
+The model provider is chosen with `LLM_PROVIDER` and configured in `config/config.yaml`.
+
+## Run it
 
 ```bash
-# Create a new project folder
-mkdir <project_folder_name>
-
-# Move into the project folder
-cd <project_folder_name>
-
-# Open the folder in VS Code
-code .
-
-# Create a new Conda environment with Python 3.10
-conda create -p <env_name> python=3.10 -y
-
-# Activate the environment (use full path to the environment)
-conda activate <path_of_the_env>
-
-# Install dependencies from requirements.txt
 pip install -r requirements.txt
-
-# Initialize Git
-git init
-
-# Stage all files
-git add .
-
-# Commit changes
-git commit -m "<write your commit message>"
-
-# Push to remote (after adding remote origin)
-git push
-
-# Cloning the repository
-git clone https://github.com/sunnysavita10/document_portal.git
+pip install -e .
+uvicorn api.main:app --port 8080
 ```
-## Minimum Requirements for the Project
 
-### LLM Models
-- **Groq** (Free)
-- **OpenAI** (Paid)
-- **Gemini** (15 Days Free Access)
-- **Claude** (Paid)
-- **Hugging Face** (Free)
-- **Ollama** (Local Setup)
+Set the API keys for your provider (`API_KEYS` holds them as JSON; see `utils/`) and, optionally,
+`DATA_STORAGE_PATH`, `UPLOAD_BASE`, `FAISS_BASE` and `FAISS_INDEX_NAME`.
 
-### Embedding Models
-- **OpenAI**
-- **Hugging Face**
-- **Gemini**
+Docker and AWS:
 
-### Vector Databases
-- **In-Memory**
-- **On-Disk**
-- **Cloud-Based**
+- `Dockerfile` serves the API on port 8080.
+- `.github/workflows/ci.yaml` runs the tests on every push and pull request.
+- `.github/workflows/aws.yaml` deploys to Amazon ECS after a successful CI run on `main`.
+- `infrastructure/document-portal-cf.yaml` is a CloudFormation template for the ECS setup.
 
-## API Keys
+## Tests
 
-### GROQ API Key
-- [Get your API Key](https://console.groq.com/keys)  
-- [Groq Documentation](https://console.groq.com/docs/overview)
+```bash
+pytest tests/
+```
 
-### Gemini API Key
-- [Get your API Key](https://aistudio.google.com/apikey)  
-- [Gemini Documentation](https://ai.google.dev/gemini-api/docs/models)
+## Limitations
 
-
+- `api/main.py` contains two copies of the application, one after the other. The second copy is the one that runs.
+- The JWT signing key is written in the source code. Move it to an environment variable before any deployment.
+- The repository includes generated and local files: a full Python environment (`env/`), `__pycache__` folders,
+  `.egg-info`, a FAISS index and an empty local user database.
